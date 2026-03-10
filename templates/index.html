@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Molding Department</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='molding.css') }}">
+</head>
+<body>
+    <h1>Molding Department - 3rd Shift</h1>
+
+    <h2>Main Menu</h2>
+
+    <button onclick="loadHilo()">Hi-Lo Team</button>
+    <button onclick="loadQuality()">Quality Team</button>
+
+    <hr>
+
+    <h3>Operators</h3>
+    <label for="team">Team:</label>
+    <select id="team">
+        <option value="molding">Molding</option>
+        <option value="coating">Coating</option>
+    </select>
+
+    <label for="group">Group:</label>
+    <select id="group">
+        <option value="magna">Magna</option>
+        <option value="temp">Temp</option>
+        <option value="breakers">Breakers</option>
+    </select>
+
+    <button onclick="loadOperators()">Show Operators</button>
+
+    <hr>
+
+    <h3>Supervisor / Team Leaders</h3>
+    <select id="superChoice">
+        <option value="supervisor">Supervisor</option>
+        <option value="teamleaders">Team Leaders</option>
+        <option value="backups">Backups</option>
+    </select>
+    <button onclick="loadSuperTeam()">Show</button>
+
+    <hr>
+
+    <h3>Tech Team</h3>
+    <label for="techOption">Tech Area:</label>
+    <select id="techOption">
+        <option value="molding">Molding</option>
+        <option value="coating">Coating</option>
+        <option value="maintenance">Maintenance</option>
+    </select>
+
+    <label for="techPosition">Position:</label>
+    <select id="techPosition">
+        <option value="">-- Select if molding --</option>
+        <option value="em">EM</option>
+        <option value="senior">Senior Tech</option>
+        <option value="process">Process Tech</option>
+        <option value="diesetter">Die Setter</option>
+        <option value="mezz">MEZZ</option>
+    </select>
+
+    <button onclick="loadTech()">Show Tech Info</button>
+
+    <hr>
+
+    <h2>Result</h2>
+    <div id="result"></div>
+
+    <script>
+        async function loadOperators() {
+            const team = document.getElementById("team").value;
+            const group = document.getElementById("group").value;
+
+            const response = await fetch("/operators", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ team, group })
+            });
+
+            const data = await response.json();
+            document.getElementById("result").innerHTML =
+                "<ul>" + data.map(name => `<li>${name}</li>`).join("") + "</ul>";
+        }
+
+        async function loadSuperTeam() {
+            const choice = document.getElementById("superChoice").value;
+
+            const response = await fetch("/superteam", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ choice })
+            });
+
+            const data = await response.json();
+            document.getElementById("result").innerHTML = `<p>${data.result}</p>`;
+        }
+
+        async function loadTech() {
+            const option = document.getElementById("techOption").value;
+            const position = document.getElementById("techPosition").value;
+
+            const response = await fetch("/tech", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ option, position })
+            });
+
+            const data = await response.json();
+            document.getElementById("result").innerHTML = `<p>${data.result}</p>`;
+        }
+
+        async function loadHilo() {
+            const response = await fetch("/hilo");
+            const data = await response.json();
+            document.getElementById("result").innerHTML = `<p>${data.result}</p>`;
+        }
+
+        async function loadQuality() {
+            const response = await fetch("/quality");
+            const data = await response.json();
+            document.getElementById("result").innerHTML = `<p>${data.result}</p>`;
+        }
+    </script>
+</body>
+</html>
